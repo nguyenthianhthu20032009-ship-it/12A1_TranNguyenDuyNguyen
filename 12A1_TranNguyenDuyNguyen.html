@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trần Nguyễn Duy Nguyên (Su) - Personal Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #fff5f5;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        .video-bg-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        /* Tăng độ rõ của video nền lên 85% */
+        .video-bg-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+
+        /* Giảm độ đục của lớp phủ xuống mức rất nhẹ (0.25) để video hiển thị rõ nét */
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg, rgba(255, 245, 245, 0.22) 0%, rgba(255, 228, 230, 0.30) 100%);
+        }
+
+        /* Thẻ kính mờ trong suốt nhẹ nhàng */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(254, 202, 202, 0.85);
+            box-shadow: 0 12px 35px rgba(225, 29, 72, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(248, 113, 113, 0.8);
+            box-shadow: 0 18px 40px rgba(225, 29, 72, 0.14);
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+            50% { box-shadow: 0 0 20px 6px rgba(239, 68, 68, 0.18); }
+        }
+        .avatar-glow {
+            animation: pulse-soft 3s infinite;
+        }
+
+        @keyframes eq {
+            0%, 100% { height: 4px; }
+            50% { height: 15px; }
+        }
+        .eq-bar {
+            width: 3px;
+            background-color: #ef4444;
+            border-radius: 2px;
+            animation: eq 0.8s ease-in-out infinite;
+        }
+        .eq-paused .eq-bar {
+            animation-play-state: paused;
+            height: 5px !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-red-200 selection:text-red-900">
+
+    <!-- VIDEO NỀN LOCAL (đặt file nen.mp4 cùng thư mục file HTML) -->
+    <div class="video-bg-wrapper">
+        <video autoplay muted loop playsinline>
+            <source src="nen.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="bg-overlay"></div>
+
+    <!-- NHẠC NỀN LOCAL (đặt file nhac.m4a cùng thư mục file HTML) -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="nhac.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- NÚT BẬT/TẮT NHẠC NỔI GÓC DƯỚI PHẢI -->
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+        <button id="music-toggle-btn" onclick="toggleMusic()" class="flex items-center gap-3 px-4 py-3 rounded-full bg-white/95 hover:bg-red-50 text-slate-800 border border-red-200 shadow-lg backdrop-blur-md transition duration-300">
+            <div id="eq-indicator" class="flex items-end gap-1 h-4 eq-paused">
+                <span class="eq-bar" style="animation-delay: 0.1s"></span>
+                <span class="eq-bar" style="animation-delay: 0.3s"></span>
+                <span class="eq-bar" style="animation-delay: 0.2s"></span>
+                <span class="eq-bar" style="animation-delay: 0.4s"></span>
+            </div>
+            <span id="music-status-text" class="text-xs font-bold tracking-wide text-red-600">
+                Bật nhạc nền
+            </span>
+            <span id="music-icon" class="text-sm">▶️</span>
+        </button>
+    </div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-white/75 backdrop-blur-xl border-b border-red-100">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="font-extrabold text-lg tracking-tight text-slate-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                <span>DUY NGUYÊN <span class="text-red-500">(SU)</span></span>
+            </a>
+            <nav class="hidden md:flex space-x-7 text-sm font-semibold text-slate-600">
+                <a href="#about" class="hover:text-red-500 transition">Thông tin</a>
+                <a href="#strengths" class="hover:text-red-500 transition">Sở trường</a>
+                <a href="#dreams" class="hover:text-red-500 transition">Ước mơ</a>
+                <a href="#talents" class="hover:text-red-500 transition">Năng khiếu</a>
+                <a href="#food" class="hover:text-red-500 transition">Món ăn</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION VỚI AVATAR -->
+    <section class="max-w-5xl mx-auto px-6 pt-12 pb-12">
+        <div class="glass-card rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-10 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-red-200/40 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative flex-shrink-0">
+                <div class="w-44 h-44 md:w-52 md:h-52 rounded-full p-1.5 bg-gradient-to-tr from-red-500 via-rose-400 to-red-200 avatar-glow">
+                    <!-- ========================================================= -->
+                    <!-- [CHỖ SỬA ẢNH 1 - AVATAR CÁ NHÂN]                          -->
+                    <!-- Thay chữ "anh_duynguyen.jpg" bằng tên file ảnh hoặc link  -->
+                    <!-- ========================================================= -->
+                    <img src="https://cdn.phototourl.com/anon/2026-12-13-4d9439f5-9515-4a50-9e06-c54067993350.jpg"
+                         onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600'"
+                         alt="Trần Nguyễn Duy Nguyên"
+                         class="w-full h-full object-cover rounded-full border-4 border-white">
+                </div>
+                <span class="absolute bottom-2 right-2 bg-red-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-md border-2 border-white">
+                    🔥 Su
+                </span>
+            </div>
+
+            <div class="text-center md:text-left flex-1">
+                <span class="inline-block px-3.5 py-1 mb-4 text-xs font-bold tracking-wider text-red-600 uppercase bg-red-50 border border-red-200 rounded-full">
+                    Welcome to my profile
+                </span>
+                <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-800 mb-3">
+                    Trần Nguyễn Duy Nguyên
+                </h1>
+                <p class="text-base md:text-lg font-bold text-red-500 mb-4">
+                    Học sinh lớp 12A1 • Trường THPT Phan Bội Châu
+                </p>
+                <p class="text-slate-600 text-sm md:text-base leading-relaxed mb-6 max-w-2xl">
+                    Yêu thích tư duy logic Toán học, đam mê thể thao vận động hết mình, luôn giữ tinh thần năng động, hòa đồng và sẵn sàng chinh phục mọi chân trời mới.
+                </p>
+                <blockquote class="p-4 border-l-4 border-red-400 bg-red-50/80 text-red-900 italic font-semibold rounded-r-xl text-sm md:text-base">
+                    “Có công mài sắt, có ngày nên kim.”
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-5xl mx-auto px-6 space-y-10 pb-24">
+
+        <!-- THÔNG TIN CHUNG -->
+        <section id="about" class="glass-card p-8 rounded-3xl">
+            <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg">🛡️</span>
+                Thông tin cá nhân
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+                <div class="col-span-2 md:col-span-1 bg-white/80 p-4 rounded-2xl border border-red-100">
+                    <p class="text-[11px] text-red-500 font-bold uppercase tracking-wider">Họ và tên</p>
+                    <p class="font-bold text-slate-800 mt-1.5 text-sm">Trần Nguyễn Duy Nguyên</p>
+                </div>
+                <div class="bg-white/80 p-4 rounded-2xl border border-red-100">
+                    <p class="text-[11px] text-red-500 font-bold uppercase tracking-wider">Biệt danh</p>
+                    <p class="font-extrabold text-red-600 mt-1.5 text-base">Su</p>
+                </div>
+                <div class="bg-white/80 p-4 rounded-2xl border border-red-100">
+                    <p class="text-[11px] text-red-500 font-bold uppercase tracking-wider">Ngày sinh</p>
+                    <p class="font-bold text-slate-800 mt-1.5 text-sm md:text-base">29/07/2009</p>
+                </div>
+                <div class="bg-white/80 p-4 rounded-2xl border border-red-100">
+                    <p class="text-[11px] text-red-500 font-bold uppercase tracking-wider">Lớp</p>
+                    <p class="font-bold text-slate-800 mt-1.5 text-sm md:text-base">12A1</p>
+                </div>
+                <div class="bg-white/80 p-4 rounded-2xl border border-red-100">
+                    <p class="text-[11px] text-red-500 font-bold uppercase tracking-wider">Trường</p>
+                    <p class="font-bold text-slate-800 mt-1.5 text-sm md:text-base">THPT Phan Bội Châu</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID 2 CỘT CHO SỞ TRƯỜNG & ƯỚC MƠ -->
+        <div class="grid md:grid-cols-2 gap-8">
+            <section id="strengths" class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                <div class="h-52 overflow-hidden relative">
+                    <!-- [CHỖ SỬA ẢNH 2 - SỞ TRƯỜNG TOÁN HỌC] -->
+                    <img src="https://images.unsplash.com/photo-1509228468518-180dd4864904?w=1000" alt="Tư duy Toán học" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                    <span class="absolute top-4 left-4 text-xs font-bold text-white bg-red-500/95 px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow">
+                        01. Sở trường
+                    </span>
+                </div>
+                <div class="p-7 flex-1">
+                    <h2 class="text-xl font-bold text-slate-800 mb-3">Tư duy Toán học & Nhạy bén</h2>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                        Em là người thích tìm tòi và khám phá những điều mới mẻ. Em có khả năng tính toán, suy luận và giải quyết các vấn đề một cách có hệ thống.
+                    </p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Em đặc biệt yêu thích môn Toán vì môn học này giúp em phát huy khả năng tư duy và sự nhạy bén. Bên cạnh đó, em cũng khá năng động, hòa đồng, thích tham gia các hoạt động tập thể và luôn sẵn sàng học hỏi để hoàn thiện bản thân.
+                    </p>
+                </div>
+            </section>
+
+            <section id="dreams" class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                <div class="h-52 overflow-hidden relative">
+                    <!-- [CHỖ SỬA ẢNH 3 - ƯỚC MƠ DU LỊCH] -->
+                    <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1000" alt="Du lịch vòng quanh thế giới" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                    <span class="absolute top-4 left-4 text-xs font-bold text-white bg-red-500/95 px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow">
+                        02. Ước mơ
+                    </span>
+                </div>
+                <div class="p-7 flex-1">
+                    <h2 class="text-xl font-bold text-slate-800 mb-3">Du lịch vòng quanh thế giới</h2>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                        Ước mơ của em là có cơ hội được đi du lịch vòng quanh thế giới, khám phá những vùng đất mới và tìm hiểu về phong tục, văn hóa của nhiều quốc gia khác nhau.
+                    </p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Em muốn được trải nghiệm những điều thú vị, gặp gỡ nhiều người và mở rộng kiến thức của bản thân. Em hy vọng trong tương lai có thể thực hiện được ước mơ này bằng chính sự cố gắng và nỗ lực của mình.
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <!-- 03. NĂNG KHIẾU -->
+        <section id="talents" class="glass-card p-8 rounded-3xl">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <span class="text-xs font-bold text-red-600 bg-red-100 px-3.5 py-1.5 rounded-full uppercase tracking-wider">03. Năng khiếu</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-4 mb-4">Thể thao & Hoạt động thể chất</h2>
+                    <p class="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                        Em có năng khiếu và niềm yêu thích đối với các hoạt động thể thao. Em thích vận động, tham gia các trò chơi thể chất và những hoạt động tập thể.
+                    </p>
+                    <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+                        Thể thao không chỉ giúp em rèn luyện sức khỏe, nâng cao thể lực mà còn giúp em học được tinh thần đoàn kết, tính kiên trì và ý chí vượt qua thử thách.
+                    </p>
+                </div>
+                <div class="rounded-2xl overflow-hidden border border-red-100 h-64 shadow-md">
+                    <!-- [CHỖ SỬA ẢNH 4 - NĂNG KHIẾU THỂ THAO] -->
+                    <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1000" alt="Năng khiếu Thể thao" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                </div>
+            </div>
+        </section>
+
+        <!-- 04. MÓN ĂN YÊU THÍCH -->
+        <section id="food" class="glass-card p-8 rounded-3xl">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="order-2 md:order-1 rounded-2xl overflow-hidden border border-red-100 h-64 shadow-md">
+                    <!-- [CHỖ SỬA ẢNH 5 - MÓN SƯỜN NƯỚNG] -->
+                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=1000" alt="Thịt sườn nướng BBQ" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                </div>
+                <div class="order-1 md:order-2">
+                    <span class="text-xs font-bold text-red-600 bg-red-100 px-3.5 py-1.5 rounded-full uppercase tracking-wider">04. Ẩm thực yêu thích</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-4 mb-4">Món khoái khẩu: Thịt sườn nướng</h2>
+                    <p class="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+                        Món ăn yêu thích nhất của em là thịt sườn nướng BBQ đậm đà. Những miếng sườn được ướp vị mật ong vàng ươm, nướng chín tới trên bếp than hồng thơm phức luôn có sức hút tuyệt vời.
+                    </p>
+                    <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+                        Lớp thịt sườn mềm ngọt bên trong kết hợp với phần vỏ ngoài xém cạnh giòn nhẹ, chấm cùng nước sốt cay ngọt đặc trưng tạo nên một hương vị khó cưỡng — gắn liền với những buổi tụ tập ấm áp bên gia đình và bạn bè.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LỜI CẢM ƠN -->
+        <section class="rounded-3xl p-8 bg-gradient-to-r from-red-500 via-rose-500 to-red-400 text-center shadow-lg text-white">
+            <h3 class="text-xl md:text-2xl font-bold mb-3">🔥 Lời cảm ơn</h3>
+            <p class="text-red-50 max-w-xl mx-auto font-medium text-sm md:text-base leading-relaxed">
+                Cảm ơn bạn đã ghé thăm trang cá nhân của mình! Chúc bạn một ngày thật vui vẻ, bình an và tràn đầy năng lượng tích cực!
+            </p>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-red-100 bg-white/70 py-8 text-center text-slate-500 text-xs">
+        <p>&copy; 2026 Trần Nguyễn Duy Nguyên (Su) • Lớp 12A1 • THPT Phan Bội Châu</p>
+    </footer>
+
+    <script>
+        const audio = document.getElementById('bg-music');
+        const btnText = document.getElementById('music-status-text');
+        const btnIcon = document.getElementById('music-icon');
+        const eq = document.getElementById('eq-indicator');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (!isPlaying) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    btnText.innerText = "Đang phát nhạc";
+                    btnIcon.innerText = "⏸️";
+                    eq.classList.remove('eq-paused');
+                }).catch(() => {
+                    alert("Chưa tìm thấy file nhac.m4a trong thư mục hoặc trình duyệt chặn phát.");
+                });
+            } else {
+                audio.pause();
+                isPlaying = false;
+                btnText.innerText = "Bật nhạc nền";
+                btnIcon.innerText = "▶️";
+                eq.classList.add('eq-paused');
+            }
+        }
+    </script>
+</body>
+</html>
